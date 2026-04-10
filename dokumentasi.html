@@ -11,93 +11,113 @@
         .prose-custom li { margin-bottom: 0.5rem; color: #334155; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 pb-20">
+<body class="bg-slate-50 text-slate-800 pb-20 selection:bg-blue-600 selection:text-white">
     
     <div class="max-w-4xl mx-auto px-6 py-12">
-        <header class="mb-12 border-b border-slate-200 pb-8 text-center md:text-left">
+        <header class="mb-12 border-b border-slate-200 pb-8 text-center md:text-left animate-fade-in">
             <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-600 text-white shadow-xl shadow-blue-600/30 mb-6">
                 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
             </div>
-            <h1 class="text-4xl font-extrabold text-slate-900 mb-3 tracking-tight">Gudang<span class="text-blue-600">Pro</span></h1>
-            <p class="text-lg text-slate-500">Buku Panduan, Arsitektur, & Cara Modifikasi Aplikasi WMS PWA Offline-First</p>
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 mb-4 tracking-tight">Gudang<span class="text-blue-600">Pro</span></h1>
+            <p class="text-lg md:text-xl text-slate-500 font-medium">Buku Panduan, Arsitektur, & Cara Modifikasi Aplikasi WMS PWA Offline-First</p>
         </header>
 
         <!-- FITUR PREMIUM -->
-        <section class="mb-12 bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
-            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2 text-slate-800">✨ Fitur Premium Utama</h2>
+        <section class="mb-12 bg-white p-8 rounded-3xl shadow-sm border border-slate-200 transition-all hover:shadow-md">
+            <h2 class="text-2xl font-bold mb-8 flex items-center gap-3 text-slate-800 border-b border-slate-100 pb-4">
+                <span>✨</span> Fitur Premium Utama
+            </h2>
             <div class="grid md:grid-cols-2 gap-8 prose-custom text-sm">
-                <div>
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100">
+                    <h3 class="font-bold text-lg text-blue-700 mb-2 flex items-center gap-2">📱 Instalasi PWA Native</h3>
+                    <p>Aplikasi dapat di-install langsung ke Homescreen (iOS/Android/Desktop). Tombol "Install Aplikasi" akan muncul otomatis di sidebar dan menu pengaturan jika browser mendukung.</p>
+                </div>
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100">
                     <h3 class="font-bold text-lg text-blue-700 mb-2 flex items-center gap-2">📷 Scanner Barcode Kamera</h3>
                     <p>Fasilitas pemindaian menggunakan kamera HP. Tidak perlu alat scanner fisik tambahan. Aplikasi bisa mendeteksi SKU langsung lewat tangkapan lensa.</p>
                 </div>
-                <div>
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100">
                     <h3 class="font-bold text-lg text-blue-700 mb-2 flex items-center gap-2">🖨️ Cetak Multi Barcode A4</h3>
                     <p>Mendukung cetak semua barcode sekaligus di kertas A4 standar. Dilengkapi dengan garis putus-putus pembatas untuk digunting yang responsif dan sangat efisien.</p>
                 </div>
-                <div>
-                    <h3 class="font-bold text-lg text-blue-700 mb-2 flex items-center gap-2">💾 State Persistence</h3>
-                    <p>Jika pengguna sedang mengisi form atau Keranjang Transaksi lalu me-refresh browser, data tidak akan hilang. Aplikasi me-restore data dari <code>localStorage</code>.</p>
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100">
+                    <h3 class="font-bold text-lg text-blue-700 mb-2 flex items-center gap-2">💾 Offline-First & State Persistence</h3>
+                    <p>Berkat <code>Service Worker</code>, aplikasi tetap bisa dibuka tanpa internet. Jika me-refresh browser, data draft tidak hilang karena fitur restore <code>localStorage</code>.</p>
                 </div>
-                <div>
-                    <h3 class="font-bold text-lg text-blue-700 mb-2 flex items-center gap-2">👆 Swipe-to-Close Gesture</h3>
-                    <p>Di perangkat mobile, modal form dapat ditutup dengan cara menarik (swipe) panel popup ke arah bawah layaknya aplikasi native iOS/Android.</p>
-                </div>
-                <div>
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100">
                     <h3 class="font-bold text-lg text-blue-700 mb-2 flex items-center gap-2">📊 Excel Backup/Restore</h3>
-                    <p>Dengan integrasi <code>SheetJS</code>, Anda dapat mem-backup semua data IndexedDB menjadi file Excel (<code>.xlsx</code>) dan merestorasinya tanpa batas.</p>
+                    <p>Dengan integrasi <code>SheetJS</code>, Anda dapat mem-backup semua data <code>IndexedDB</code> menjadi file Excel (<code>.xlsx</code>) dan merestorasinya tanpa batas.</p>
                 </div>
-                <div>
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100">
                     <h3 class="font-bold text-lg text-blue-700 mb-2 flex items-center gap-2">🎨 Kustomisasi In-App</h3>
-                    <p>Pengguna dapat mengganti Nama Brand, Warna Tema Aksent, dan Upload Logo secara instan tanpa menyentuh kode sama sekali lewat menu Pengaturan.</p>
+                    <p>Pengguna dapat mengganti Nama Brand, Warna Tema Aksen, dan Upload Logo secara instan tanpa menyentuh kode lewat menu Pengaturan.</p>
                 </div>
             </div>
         </section>
 
         <!-- PANDUAN KUSTOMISASI UNTUK PENGGUNA -->
         <section class="mb-12">
-            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">🛠️ Panduan Kustomisasi & Modifikasi (UI/UX)</h2>
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                <span>🛠️</span> Panduan Kustomisasi (UI/UX)
+            </h2>
             
             <div class="space-y-6">
-                <div class="bg-slate-100 p-6 rounded-2xl">
-                    <h3 class="font-bold text-lg mb-2">1. Cara Mengganti Logo Aplikasi (In-App)</h3>
-                    <p class="text-slate-600 text-sm mb-3">Mengganti ikon bawaan dengan logo Anda di sidebar dan header.</p>
-                    <ol class="list-decimal pl-5 text-sm space-y-2 text-slate-700 font-medium">
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-xl mb-3 text-slate-800">1. Cara Mengganti Logo Aplikasi (In-App)</h3>
+                    <p class="text-slate-600 text-sm mb-4 bg-slate-50 p-3 rounded-lg">Mengganti ikon bawaan dengan logo Anda di sidebar dan header tanpa perlu koding.</p>
+                    <ol class="list-decimal pl-5 text-sm space-y-3 text-slate-700 font-medium">
                         <li>Buka aplikasi GudangPro.</li>
                         <li>Navigasi ke menu <strong>Pengaturan</strong>.</li>
                         <li>Pada bagian <strong>Logo Aplikasi</strong>, klik tombol <strong>Upload Logo Baru</strong>.</li>
-                        <li>Pilih gambar (JPG/PNG/WEBP, maksimal 1MB).</li>
+                        <li>Pilih gambar (Disarankan rasio 1:1, format JPG/PNG/WEBP, maksimal ukuran 1MB).</li>
+                        <li>Logo akan otomatis tersimpan di database lokal perangkat Anda.</li>
                     </ol>
                 </div>
 
-                <div class="bg-slate-100 p-6 rounded-2xl border-l-4 border-blue-500">
-                    <h3 class="font-bold text-lg mb-2">2. Cara Mengganti Icon PWA (Home Screen HP)</h3>
-                    <p class="text-slate-600 text-sm mb-3">Ini adalah ikon di layar utama setelah instalasi.</p>
-                    <ol class="list-decimal pl-5 text-sm space-y-2 text-slate-700 font-medium">
-                        <li>Siapkan gambar persegi (rasio 1:1).</li>
-                        <li>Simpan dengan nama <code>icon-192x192.png</code> dan <code>icon-512x512.png</code>.</li>
-                        <li>Letakkan di dalam folder <code>assets/</code> bersama <code>index.html</code> Anda.</li>
+                <div class="bg-white p-6 rounded-3xl border-l-4 border-blue-500 shadow-sm">
+                    <h3 class="font-bold text-xl mb-3 text-slate-800">2. Cara Mengganti Icon PWA (Home Screen)</h3>
+                    <p class="text-slate-600 text-sm mb-4 bg-blue-50 p-3 rounded-lg">Ini adalah ikon yang muncul di layar utama HP pengguna setelah aplikasi di-install (Add to Homescreen).</p>
+                    <ol class="list-decimal pl-5 text-sm space-y-3 text-slate-700 font-medium">
+                        <li>Siapkan gambar persegi logo perusahaan Anda (rasio 1:1).</li>
+                        <li>Simpan gambar tersebut menjadi dua ukuran: <code>icon-192x192.png</code> dan <code>icon-512x512.png</code>.</li>
+                        <li>Letakkan kedua gambar tersebut di dalam folder <code>assets/</code> yang sejajar dengan file <code>index.html</code>.</li>
+                        <li>Pastikan struktur di dalam <code>manifest.json</code> menunjuk ke lokasi gambar yang tepat.</li>
                     </ol>
                 </div>
             </div>
         </section>
 
         <!-- PANDUAN INSTALASI & HOSTING -->
-        <section class="mb-10">
-            <h2 class="text-2xl font-bold mb-4">🚀 Cara Hosting / Instalasi</h2>
-            <ol class="list-decimal pl-6 space-y-3 text-slate-700">
-                <li>Aplikasi GudangPro adalah **Static Site (HTML/JS/CSS)** tanpa butuh PHP atau Node.js.</li>
-                <li>Pastikan 3 file inti selalu berada dalam 1 folder utama: <code>index.html</code>, <code>manifest.json</code>, dan <code>sw.js</code>.</li>
-                <li>Letakkan pada layanan hosting statis gratis seperti: <strong>GitHub Pages, Vercel, atau Netlify</strong>.</li>
-                <li>Buka link via browser di HP, dan tekan opsi <strong>"Add to Home Screen"</strong> (Instal Aplikasi).</li>
-                <li>Sekarang aplikasi siap dijalankan <strong>100% Offline Mode</strong> selayaknya aplikasi natif.</li>
+        <section class="mb-10 bg-slate-900 text-white p-8 rounded-3xl shadow-xl">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-3 text-blue-400">
+                <span>🚀</span> Cara Hosting / Rilis ke Publik
+            </h2>
+            <div class="bg-slate-800/50 p-4 rounded-2xl mb-6 text-sm text-slate-300 border border-slate-700">
+                GudangPro dirancang sebagai <strong>Static Web App</strong> yang berjalan seutuhnya di sisi klien (Browser/IndexedDB). Tidak memerlukan server backend seperti PHP, Node.js, atau MySQL.
+            </div>
+            
+            <ol class="list-decimal pl-6 space-y-4 text-slate-200 text-sm md:text-base">
+                <li>Pastikan 3 file inti ini selalu berada dalam 1 folder utama yang sama (sejajar):
+                    <ul class="list-disc pl-5 mt-2 space-y-1 text-slate-400 font-mono text-sm">
+                        <li>index.html</li>
+                        <li>manifest.json</li>
+                        <li>sw.js</li>
+                    </ul>
+                </li>
+                <li>Upload folder tersebut ke layanan hosting statis gratis yang mendukung HTTPS, seperti: 
+                    <strong class="text-white">GitHub Pages, Vercel, Netlify, atau Cloudflare Pages</strong>.
+                </li>
+                <li>Setelah berhasil di-hosting, buka link website Anda melalui browser (Chrome/Safari) di HP atau Laptop.</li>
+                <li>Akan muncul tombol <strong>"Install Aplikasi"</strong> di Sidebar atau pop-up otomatis. Klik untuk memasang aplikasi ke sistem.</li>
+                <li>Selamat! Aplikasi kini siap digunakan secara <strong>Offline</strong> tanpa jaringan internet.</li>
             </ol>
         </section>
 
     </div>
 
-    <footer class="text-center py-8 text-slate-500 text-sm border-t border-slate-200 mt-10">
+    <footer class="text-center py-8 text-slate-400 text-sm border-t border-slate-200 mt-10 bg-white">
         &copy; 2026 GudangPro Enterprise WMS.<br>
-        <span class="mt-2 block text-xs">Hak cipta dilindungi Bejaja Digital™</span>
+        <span class="mt-2 block text-xs font-medium">Buku Panduan V2.0 &bull; Mendukung PWA Offline-First</span>
     </footer>
 
 </body>
