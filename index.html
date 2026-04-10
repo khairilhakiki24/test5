@@ -8,6 +8,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>GudangPro - Enterprise WMS</title>
     
+    <!-- PWA Manifest & Icons (FIXED: Ini yang membuat PWA bisa diinstall) -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="assets/icon-192x192.png">
+    
     <style>
         :root {
             --color-primary: #2563eb; 
@@ -72,9 +76,9 @@
             body.print-multi-barcode { position: static !important; }
             body.print-multi-barcode #multi-barcode-print-container { 
                 display: grid !important; 
-                grid-template-columns: repeat(3, 1fr) !important; /* 3 Kolom Menyamping */
+                grid-template-columns: repeat(3, 1fr) !important;
                 gap: 20px !important;
-                position: static !important; /* Harus static agar pindah halaman berfungsi */
+                position: static !important;
                 width: 100% !important; 
                 margin: 0 !important; 
                 padding: 15px !important; 
@@ -87,9 +91,9 @@
                 flex-direction: column !important;
                 justify-content: center !important;
                 align-items: center !important;
-                page-break-inside: avoid !important; /* Jangan potong item di tengah halaman */
+                page-break-inside: avoid !important;
                 padding: 15px !important;
-                border: 2px dashed #666 !important; /* Garis Putus-putus Untuk Gunting */
+                border: 2px dashed #666 !important;
                 border-radius: 8px !important;
                 box-sizing: border-box !important;
             }
@@ -128,7 +132,7 @@
         }
     </script>
 
-    <!-- Libs: Excel, HTML2Canvas, JsBarcode, Scanner & Lucide Icons -->
+    <!-- Libs -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
@@ -170,6 +174,11 @@
             </button>
             <button type="button" onclick="App.nav('settings')" class="nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all btn-press" data-target="settings">
                 <i data-lucide="settings" class="w-5 h-5 pointer-events-none"></i> Pengaturan
+            </button>
+
+            <!-- Tombol Install PWA Dinamis -->
+            <button type="button" id="sidebar-install-btn" onclick="App.installPWA()" class="hidden nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-all btn-press mt-4 border border-blue-200 dark:border-blue-800">
+                <i data-lucide="download-cloud" class="w-5 h-5 pointer-events-none"></i> Install Aplikasi
             </button>
         </nav>
 
@@ -238,7 +247,7 @@
         </div>
     </nav>
 
-    <!-- CONTAINER KHUSUS CETAK BARCODE (SINGLE/THERMAL) -->
+    <!-- CONTAINER CETAK BARCODE -->
     <div id="barcode-print-container" class="hidden font-sans">
         <div class="print-label-item-single">
             <div id="print-label-brand" style="font-size: 10px; font-weight: bold; margin-bottom: 2px;">GudangPro</div>
@@ -248,7 +257,6 @@
         </div>
     </div>
     
-    <!-- CONTAINER KHUSUS CETAK SEMUA BARCODE (MULTI A4) -->
     <div id="multi-barcode-print-container" class="hidden font-sans"></div>
 
     <!-- MODALS -->
@@ -268,16 +276,14 @@
             </div>
         </div>
 
-        <!-- Modal Scanner Kamera -->
+        <!-- Modal Scanner -->
         <div id="modal-scanner" class="fixed z-50 transition-all duration-300 inset-0 m-auto w-[90%] max-w-[450px] h-fit bg-white dark:bg-darkSurface rounded-3xl shadow-2xl flex flex-col p-5 border border-slate-100 dark:border-slate-800 opacity-0 scale-95 pointer-events-none">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-xl font-extrabold flex items-center gap-2 text-slate-900 dark:text-white"><i data-lucide="scan-line" class="w-6 h-6 text-primary"></i> Scan Barcode</h2>
                 <button type="button" onclick="App.stopScanner()" class="p-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 btn-press text-slate-600 dark:text-slate-300"><i data-lucide="x" class="w-5 h-5 pointer-events-none"></i></button>
             </div>
-            <div id="reader" class="w-full bg-slate-900 rounded-2xl overflow-hidden shadow-inner min-h-[300px] flex flex-col items-center justify-center">
-                <!-- Frame Kamera Html5Qrcode -->
-            </div>
-            <p class="text-xs font-bold text-center text-slate-500 mt-4">Arahkan kamera ke barcode/QR Code barang. Scanner akan memproses otomatis.</p>
+            <div id="reader" class="w-full bg-slate-900 rounded-2xl overflow-hidden shadow-inner min-h-[300px] flex flex-col items-center justify-center"></div>
+            <p class="text-xs font-bold text-center text-slate-500 mt-4">Arahkan kamera ke barcode/QR Code barang.</p>
         </div>
 
         <!-- Modal Category -->
@@ -312,11 +318,11 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-extrabold mb-1.5 text-slate-700 dark:text-slate-300">Kode Barang / SKU</label>
-                            <input type="text" id="item-sku" class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all font-bold uppercase" required oninput="App.saveDraft('draft_item')" placeholder="Contoh: B001">
+                            <input type="text" id="item-sku" class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-primary outline-none transition-all font-bold uppercase" required oninput="App.saveDraft('draft_item')" placeholder="Contoh: B001">
                         </div>
                         <div>
-                            <label class="block text-sm font-extrabold mb-1.5 text-slate-700 dark:text-slate-300">Lokasi Rak (Routing)</label>
-                            <input type="text" id="item-location" class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all font-bold" oninput="App.saveDraft('draft_item')" placeholder="Misal: Rak A-01">
+                            <label class="block text-sm font-extrabold mb-1.5 text-slate-700 dark:text-slate-300">Lokasi Rak</label>
+                            <input type="text" id="item-location" class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-primary outline-none transition-all font-bold" oninput="App.saveDraft('draft_item')" placeholder="Misal: Rak A-01">
                         </div>
                     </div>
                     
@@ -328,12 +334,10 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-extrabold mb-1.5 text-slate-700 dark:text-slate-300">Kategori</label>
-                            <select id="item-category" class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-primary outline-none transition-all font-bold" required onchange="App.saveDraft('draft_item')">
-                                <!-- Dinamis -->
-                            </select>
+                            <select id="item-category" class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-primary outline-none transition-all font-bold" required onchange="App.saveDraft('draft_item')"></select>
                         </div>
                         <div>
-                            <label class="block text-sm font-extrabold mb-1.5 text-slate-700 dark:text-slate-300">Harga Beli (Rp) - Valuasi</label>
+                            <label class="block text-sm font-extrabold mb-1.5 text-slate-700 dark:text-slate-300">Harga Beli (Rp)</label>
                             <input type="number" id="item-price" class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:border-primary font-bold" min="0" oninput="App.saveDraft('draft_item')" placeholder="0">
                         </div>
                     </div>
@@ -357,7 +361,7 @@
             </div>
         </div>
 
-        <!-- Modal Barcode Preview (FIXED: Improved styling so it doesnt overlap when shared) -->
+        <!-- Modal Barcode Preview -->
         <div id="modal-barcode" class="fixed z-50 transition-all duration-300 inset-x-0 bottom-0 md:inset-0 md:m-auto w-full md:w-[400px] h-fit flex flex-col bg-white dark:bg-darkSurface rounded-t-[2rem] md:rounded-3xl shadow-2xl opacity-0 pointer-events-none translate-y-full md:translate-y-0 md:scale-95">
             <div class="swipe-handle md:hidden" id="handle-barcode"></div>
             <div class="px-6 pb-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center shrink-0">
@@ -493,9 +497,32 @@
                 activeBarcodeItem: null
             },
             html5QrcodeScanner: null,
+            deferredPrompt: null,
 
             async init() {
                 try {
+                    // --- PWA INSTALLATION LOGIC ---
+                    window.addEventListener('beforeinstallprompt', (e) => {
+                        e.preventDefault();
+                        App.deferredPrompt = e;
+                        App.showInstallPromotion(); // Menampilkan tombol install
+                    });
+
+                    window.addEventListener('appinstalled', () => {
+                        App.deferredPrompt = null;
+                        App.hideInstallPromotion();
+                        App.toast("Aplikasi berhasil diinstall ke perangkat!", "success");
+                    });
+
+                    // --- SERVICE WORKER REGISTRATION ---
+                    if ('serviceWorker' in navigator) {
+                        window.addEventListener('load', () => {
+                            navigator.serviceWorker.register('./sw.js')
+                                .then(reg => console.log('Service Worker Registered'))
+                                .catch(e => console.warn('Service Worker failed:', e));
+                        });
+                    }
+
                     await DB.init();
                     await App.loadSettings();
                     await App.injectDummyData();
@@ -508,19 +535,44 @@
                     App.setupSwipeToClose('modal-category', 'handle-cat');
                     App.setupSwipeToClose('modal-barcode', 'handle-barcode');
                     
-                    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-                        navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW failed:', e));
-                    }
-
                     setTimeout(() => lucide.createIcons(), 100);
 
-                    // Prevent form defaults
                     document.getElementById('form-category').onsubmit = (e) => { e.preventDefault(); App.saveCategory(); };
                     document.getElementById('form-item').onsubmit = (e) => { e.preventDefault(); App.saveItem(); };
 
                 } catch (err) {
                     App.toast("Sistem gagal dimuat", "error");
                     console.error(err);
+                }
+            },
+
+            showInstallPromotion() {
+                const sidebarBtn = document.getElementById('sidebar-install-btn');
+                if (sidebarBtn) sidebarBtn.classList.remove('hidden');
+                
+                const settingsCard = document.getElementById('settings-install-card');
+                if (settingsCard) settingsCard.classList.remove('hidden');
+            },
+
+            hideInstallPromotion() {
+                const sidebarBtn = document.getElementById('sidebar-install-btn');
+                if (sidebarBtn) sidebarBtn.classList.add('hidden');
+                
+                const settingsCard = document.getElementById('settings-install-card');
+                if (settingsCard) settingsCard.classList.add('hidden');
+            },
+
+            async installPWA() {
+                if (App.deferredPrompt) {
+                    App.deferredPrompt.prompt();
+                    const { outcome } = await App.deferredPrompt.userChoice;
+                    if (outcome === 'accepted') {
+                        console.log('User accepted the PWA prompt');
+                    }
+                    App.deferredPrompt = null;
+                    App.hideInstallPromotion();
+                } else {
+                    App.toast("Browser tidak mendukung atau aplikasi sudah terinstall.", "error");
                 }
             },
 
@@ -591,6 +643,9 @@
             nav(view) {
                 App.state.currentView = view;
                 document.querySelectorAll('.nav-btn').forEach(btn => {
+                    // Pengecualian styling aktif untuk tombol install
+                    if(btn.id === 'sidebar-install-btn') return;
+                    
                     const isActive = btn.dataset.target === view;
                     btn.className = `nav-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left font-bold transition-all btn-press ${isActive ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50'}`;
                 });
@@ -630,7 +685,6 @@
                         <div class="animate-fade-up flex flex-col min-h-full">
                             <h2 class="text-3xl md:text-4xl font-black mb-6 text-slate-900 dark:text-white">Overview</h2>
                             
-                            <!-- GRID 4 KOLOM -->
                             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 mb-8">
                                 <div class="bg-white dark:bg-darkSurface p-5 md:p-6 rounded-3xl shadow-soft border border-slate-100 dark:border-slate-800 relative overflow-hidden group">
                                     <div class="absolute -right-8 -top-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl group-hover:bg-primary/20 transition-all duration-500"></div>
@@ -692,31 +746,6 @@
                                         </div>
                                     </div>
                                 `).join('')}
-                            </div>
-
-                            <h3 class="text-2xl font-bold mb-5 mt-2 text-slate-900 dark:text-white">Panduan Operasional</h3>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
-                                <div class="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-3xl border border-blue-100 dark:border-blue-800/50">
-                                    <h4 class="font-black text-blue-800 dark:text-blue-300 mb-3 flex items-center gap-2">
-                                        <i data-lucide="arrow-down-to-line" class="w-6 h-6 pointer-events-none"></i> 1. Penerimaan (Inbound)
-                                    </h4>
-                                    <p class="text-sm text-blue-700 dark:text-blue-400 mb-3">Tim/proses bertugas menerima barang yang datang dari pemasok ke dalam gudang.</p>
-                                    <ul class="text-xs text-blue-600 dark:text-blue-400 space-y-2 list-disc pl-4">
-                                        <li><b>Cek Kualitas:</b> Memeriksa kesesuaian fisik pesanan.</li>
-                                        <li><b>Receiving:</b> Mendata barang masuk beserta Nama Penerima ke sistem.</li>
-                                        <li><b>Putaway:</b> Menempatkan barang sesuai Routing / Lokasi Rak.</li>
-                                    </ul>
-                                </div>
-                                <div class="bg-orange-50 dark:bg-orange-900/20 p-6 rounded-3xl border border-orange-100 dark:border-orange-800/50">
-                                    <h4 class="font-black text-orange-800 dark:text-orange-300 mb-3 flex items-center gap-2">
-                                        <i data-lucide="arrow-up-from-line" class="w-6 h-6 pointer-events-none"></i> 2. Pengambilan (Outbound)
-                                    </h4>
-                                    <p class="text-sm text-orange-700 dark:text-orange-400 mb-3">Tim/proses bertugas mengambil barang dari rak saat ada permintaan pengiriman.</p>
-                                    <ul class="text-xs text-orange-600 dark:text-orange-400 space-y-2 list-disc pl-4">
-                                        <li><b>Picking:</b> Mengambil barang berdasarkan instruksi/lokasi rak.</li>
-                                        <li><b>Pencatatan:</b> Mencatat pengeluaran beserta Nama Pengambil (Picker).</li>
-                                    </ul>
-                                </div>
                             </div>
                             
                             <div class="h-32 w-full shrink-0 block md:hidden"></div>
@@ -831,7 +860,6 @@
                                                 <div class="relative">
                                                     <i data-lucide="barcode" class="absolute left-4 top-3.5 w-5 h-5 text-slate-400 pointer-events-none"></i>
                                                     
-                                                    <!-- TOMBOL KAMERA UNTUK SCAN -->
                                                     <button type="button" onclick="App.startScanner()" class="absolute right-2 top-1.5 p-2 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-primary hover:text-white rounded-lg shadow-sm btn-press transition-colors" title="Scan Barcode Kamera">
                                                         <i data-lucide="scan-line" class="w-5 h-5 pointer-events-none"></i>
                                                     </button>
@@ -857,15 +885,6 @@
                                             </div>
                                         </div>
                                     </div>
-                                    
-                                    <div class="hidden lg:block bg-blue-50 dark:bg-blue-900/20 p-5 rounded-3xl border border-blue-100 dark:border-blue-900/30">
-                                        <h4 class="font-bold text-blue-800 dark:text-blue-300 mb-2 text-sm">💡 Tips Input Cepat</h4>
-                                        <ul class="text-xs text-blue-600 dark:text-blue-400 space-y-1.5 list-disc pl-4">
-                                            <li>Tekan tombol Scanner untuk memindai otomatis dengan kamera hp.</li>
-                                            <li>Atau ketik SKU, tekan <b>Enter</b> untuk pindah ke kolom jumlah.</li>
-                                            <li>Wajib mengisi identitas Penerima / Pengambil sebelum proses Simpan.</li>
-                                        </ul>
-                                    </div>
                                 </div>
 
                                 <div class="flex-1 flex flex-col bg-white dark:bg-darkSurface rounded-3xl shadow-soft border border-slate-100 dark:border-slate-800 relative z-20 overflow-hidden min-h-[450px] lg:min-h-0">
@@ -876,12 +895,11 @@
                                     
                                     <div class="flex-1 overflow-y-auto p-2 md:p-3 bg-slate-50/50 dark:bg-darkBg/30" id="trx-cart-container"></div>
                                     
-                                    <!-- FORM VALIDASI ORANG & SIMPAN -->
                                     <div class="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-darkSurface shrink-0 z-10">
                                         <div class="flex flex-col gap-3 mb-4">
                                             <div class="relative">
                                                 <i data-lucide="user" class="absolute left-3 top-3.5 w-4 h-4 text-slate-400 pointer-events-none"></i>
-                                                <input type="text" id="trx-person" placeholder="Nama Penerima (Inbound)..." class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none font-bold text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors" oninput="App.saveDraft('draft_trx_person')">
+                                                <input type="text" id="trx-person" placeholder="Nama Penerima/Pengambil..." class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none font-bold text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors" oninput="App.saveDraft('draft_trx_person')">
                                             </div>
                                             <div class="relative">
                                                 <i data-lucide="file-text" class="absolute left-3 top-3.5 w-4 h-4 text-slate-400 pointer-events-none"></i>
@@ -1002,6 +1020,17 @@
                         <div class="animate-fade-up flex flex-col min-h-full max-w-2xl mx-auto w-full">
                             <h2 class="text-4xl font-black mb-8 text-slate-900 dark:text-white">Pengaturan</h2>
                             
+                            <!-- Banner Install PWA (Hanya tampil jika bisa diinstall) -->
+                            <div id="settings-install-card" class="hidden bg-blue-50 dark:bg-blue-900/20 rounded-3xl border border-blue-200 dark:border-blue-800 p-6 md:p-8 mb-8 flex flex-col md:flex-row gap-5 justify-between items-center shadow-sm">
+                                <div>
+                                    <h3 class="font-black text-xl text-blue-800 dark:text-blue-300">Install GudangPro</h3>
+                                    <p class="text-sm text-blue-600 dark:text-blue-400 mt-1.5 font-medium">Pasang aplikasi ini ke dalam perangkat agar bisa dijalankan layaknya aplikasi native (Offline, Icon Home Screen).</p>
+                                </div>
+                                <button type="button" onclick="App.installPWA()" class="w-full md:w-auto px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black shadow-lg shadow-blue-600/30 btn-press flex gap-2 items-center justify-center shrink-0 transition-colors text-lg">
+                                    <i data-lucide="download-cloud" class="w-6 h-6 pointer-events-none"></i> Install
+                                </button>
+                            </div>
+
                             <div class="bg-white dark:bg-darkSurface rounded-3xl shadow-soft border border-slate-100 dark:border-slate-800 p-8 mb-8 space-y-10">
                                 
                                 <div>
@@ -1081,6 +1110,12 @@
                     `;
                     document.getElementById('view-container').innerHTML = html;
                     lucide.createIcons();
+                    
+                    // Memunculkan tombol jika PWA siap diinstall
+                    if (App.deferredPrompt) {
+                        const settingsCard = document.getElementById('settings-install-card');
+                        if (settingsCard) settingsCard.classList.remove('hidden');
+                    }
                 }
             },
 
@@ -1173,27 +1208,22 @@
                         { facingMode: "environment" }, 
                         config, 
                         (decodedText) => {
-                            // Jika Berhasil Scan
                             App.stopScanner();
                             const inputSku = document.getElementById('trx-item-sku');
                             if(inputSku) {
                                 inputSku.value = decodedText;
-                                
-                                // Coba temukan secara otomatis
                                 const exactMatch = App.state.posItems.find(i => i.sku.toUpperCase() === decodedText.toUpperCase());
                                 if(exactMatch) {
                                     App.selectDatalistItem(exactMatch.sku);
                                     document.getElementById('trx-qty').value = '1';
-                                    App.addTrxCart(); // Otomatis Tambah
+                                    App.addTrxCart(); 
                                     App.toast("Berhasil! " + exactMatch.name + " ditambahkan.");
                                 } else {
                                     App.toast("Barang tidak dikenali di database!", "error");
                                 }
                             }
                         },
-                        (errorMessage) => {
-                            // Abaikan error saat proses scanning berkelanjutan (kamera buram, dsb)
-                        }
+                        (errorMessage) => {}
                     );
                 } catch (err) {
                     console.error(err);
@@ -1206,9 +1236,7 @@
                 if (App.html5QrcodeScanner) {
                     App.html5QrcodeScanner.stop().then(() => {
                         App.html5QrcodeScanner.clear();
-                    }).catch(e => {
-                        // ignore
-                    });
+                    }).catch(e => {});
                 }
             },
 
@@ -1333,7 +1361,6 @@
                 if(App.state.currentView === 'inventory') App.render.inventory();
             },
 
-            // --- FUNGSI CETAK BARCODE LABEL THERMAL (SINGLE) ---
             async openBarcodeModal(itemId) {
                 const item = await DB.get('items', itemId);
                 if(!item) return App.toast("Gagal memuat barang", "error");
@@ -1418,7 +1445,6 @@
                 }
             },
 
-            // --- Fitur Cetak Seluruh Barcode di Database (A4 / BANYAK / MENYAMPING) ---
             async printAllBarcodes() {
                 const items = await DB.getAll('items');
                 if(items.length === 0) return App.toast("Tidak ada barang untuk dicetak!", "error");
@@ -1433,7 +1459,6 @@
                     </div>
                 `).join('');
                 
-                // Render Semua SVG
                 items.forEach(item => {
                     try {
                         JsBarcode("#multi-bc-" + item.id, item.sku, {
@@ -1451,12 +1476,11 @@
 
                 document.body.classList.add('print-multi-barcode');
                 
-                // Beri sedikit jeda agar svg tereksekusi sempurna di DOM lalu print
                 setTimeout(() => {
                     window.print();
                     setTimeout(() => {
                         document.body.classList.remove('print-multi-barcode');
-                        container.innerHTML = ''; // bersihkan setelah print
+                        container.innerHTML = ''; 
                     }, 500);
                 }, 400);
             },
@@ -1871,7 +1895,7 @@
                     try {
                         const wb = XLSX.read(evt.target.result, {type: 'binary'});
                         if(wb.SheetNames.includes('Master_Stok')) {
-                            App.toast("File cocok! Silakan olah manual jika ingin inject DB (Mode Demo).");
+                            App.toast("File cocok! Silakan olah manual jika ingin inject DB.");
                         }
                     } catch(err) { App.toast("Format file Excel tidak valid", "error"); }
                     e.target.value = ''; 
